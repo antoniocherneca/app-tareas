@@ -1,0 +1,13 @@
+form {
+  max-width: 700px;
+}
+
+.inputs-text {
+  width: 550px;
+}
+
+@media (max-width: 768px) {
+  .inputs-text {
+    width: 100% !important;
+  }
+}

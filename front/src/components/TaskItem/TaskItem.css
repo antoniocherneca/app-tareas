@@ -1,0 +1,27 @@
+.task {
+  background-color: darkblue !important;
+  color: white !important;
+}
+
+.edit,
+.delete {
+  font-size: 20px !important;
+  padding-top: 0 !important;
+  padding-left: 0.5rem !important;
+  padding-right: 0.5rem !important  ;
+}
+
+.input-check {
+  width: 1.2em !important;
+  height: 1.2em !important;
+}
+
+.task-name {
+  font-size: 22px !important;
+}
+
+@media (max-width: 768px) {
+  .buttons {
+    flex-direction: column !important;
+  }
+}
