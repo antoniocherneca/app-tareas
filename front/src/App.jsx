@@ -7,6 +7,7 @@ import "./App.css";
 
 function App() {
   const [tasksList, setTasksList] = useState([]);
+  const [updatedTask, setUpdatedTask] = useState(null);
   // const handleAddTask = (task) => {
   //   setTaskList([...taskList, task]);
   // };
@@ -41,8 +42,16 @@ function App() {
   return (
     <div className="container my-4 principal">
       <h1 className="text-center mb-4">Mis tareas</h1>
-      <TaskForm getAllTasks={getAllTasks} />
-      <TasksList tasksList={tasksList} getAllTasks={getAllTasks} />
+      <TaskForm
+        getAllTasks={getAllTasks}
+        updatedTask={updatedTask}
+        setUpdatedTask={setUpdatedTask}
+      />
+      <TasksList
+        tasksList={tasksList}
+        getAllTasks={getAllTasks}
+        setUpdatedTask={setUpdatedTask}
+      />
     </div>
   );
 }

@@ -2,20 +2,12 @@ import { useState, useRef, useEffect } from "react";
 import Swal from "sweetalert2";
 import "./TaskForm.css";
 
-const TaskForm = ({ getAllTasks }) => {
+const TaskForm = ({ getAllTasks, updatedTask, setUpdatedTask }) => {
   const [taskTitle, setTaskTitle] = useState("");
   const [taskDescription, setTaskDescription] = useState("");
-  const [completedTask, setCompletedTask] = useState(false);
   const firstInput = useRef(null);
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const task = {
-      title: taskTitle,
-      description: taskDescription,
-      completed: completedTask,
-    };
-
+  const saveTask = (task) => {
     fetch("http://localhost:3001/api/tasks", {
       method: "POST",
       headers: {
@@ -36,13 +28,15 @@ const TaskForm = ({ getAllTasks }) => {
         }
         return response.json();
       })
-      .then((/*data*/) => {
-        //console.log("Tarea creada:", data);
+      .then(() => {
         getAllTasks();
         setTaskTitle("");
         setTaskDescription("");
-        setCompletedTask(false);
+      })
+      .catch((error) => {
+        console.error("Error al crear la tarea:", error);
       });
+
     Swal.fire({
       text: "Tarea creada correctamente",
       timer: 2000,
@@ -50,6 +44,57 @@ const TaskForm = ({ getAllTasks }) => {
       allowEscapeKey: true,
       showConfirmButton: false,
     });
+  };
+
+  const editTask = (task) => {
+    fetch(`http://localhost:3001/api/tasks/${updatedTask.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(task),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          Swal.fire({
+            text: "Error al actualizar la tarea",
+            timer: 2000,
+            icon: "error",
+            allowEscapeKey: true,
+            showConfirmButton: false,
+          });
+          throw new Error("Error al actualizar la tarea" + response.status);
+        }
+        return response.json();
+      })
+      .then(() => {
+        getAllTasks();
+        setTaskTitle("");
+        setTaskDescription("");
+      })
+      .catch((error) => {
+        console.error("Error al actualizar la tarea:", error);
+      });
+
+    Swal.fire({
+      text: "Tarea actualizada correctamente",
+      timer: 2000,
+      icon: "success",
+      allowEscapeKey: true,
+      showConfirmButton: false,
+    });
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const task = {
+      id: updatedTask ? updatedTask.id : null,
+      title: taskTitle,
+      description: taskDescription ? taskDescription : "",
+    };
+
+    updatedTask ? editTask(task) : saveTask(task);
+    setUpdatedTask(null);
   };
 
   const handleTaskTitle = (e) => {
@@ -62,7 +107,14 @@ const TaskForm = ({ getAllTasks }) => {
 
   useEffect(() => {
     firstInput.current.focus();
-  }, []);
+    if (updatedTask) {
+      setTaskTitle(updatedTask.title);
+      setTaskDescription(updatedTask.description);
+    } else {
+      setTaskTitle("");
+      setTaskDescription("");
+    }
+  }, [updatedTask]);
 
   return (
     <form className="mx-auto" onSubmit={handleSubmit}>
@@ -77,6 +129,8 @@ const TaskForm = ({ getAllTasks }) => {
             onChange={handleTaskTitle}
             value={taskTitle}
             ref={firstInput}
+            onFocus={(e) => e.currentTarget.select()}
+            required
             autoFocus
           />
           <textarea
@@ -86,11 +140,12 @@ const TaskForm = ({ getAllTasks }) => {
             id="description"
             className="form-control mb-2"
             onChange={handleTaskDescription}
+            onFocus={(e) => e.currentTarget.select()}
             value={taskDescription}
           ></textarea>
         </div>
         <button className="btn btn-primary mb-4" type="submit">
-          Guardar Tarea
+          {updatedTask === null ? "Guardar Tarea" : "Editar Tarea"}
         </button>
       </div>
     </form>

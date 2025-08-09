@@ -59,7 +59,6 @@ app.post("/api/tasks", (req, res) => {
       description: req.body.description,
       completed: false,
       createdAt: finalDate,
-      //createdAt: req.body.createdAt || new Date(),
     };
 
     data.tasks.push(newTask);
@@ -84,7 +83,7 @@ app.put("/api/tasks/:id", (req, res) => {
     const updatedTask = {
       ...data.tasks[taskIndex],
       title: req.body.title || data.tasks[taskIndex].title,
-      description: req.body.description || data.tasks[taskIndex].description,
+      description: req.body.description,
       completed:
         req.body.completed !== undefined
           ? req.body.completed
